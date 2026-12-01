@@ -4,17 +4,18 @@ import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
-// Tokens de gráfico: una sola serie usa el verde hoja; las escalas malo→bueno son divergentes con gris neutro al medio.
+// Tokens de gráfico: una sola serie usa el naranja de marca; las escalas malo→bueno son divergentes (rojo↔verde) con gris neutro al medio.
+// Paleta validada para daltonismo (ΔE adyacente ≥ 11,7) con el validador de dataviz.
 const C = {
-  series: "#1d6b3b",
-  grid: "#e6ece7",
-  axis: "#5d6d62",
-  text: "#14251b",
+  series: "#e0531f",
+  grid: "#ece7e3",
+  axis: "#6b6460",
+  text: "#231a15",
   surface: "#ffffff",
 };
-export const RATING_COLORS = ["#c2410c", "#f59e5b", "#c9d1cb", "#6fae84", "#1d6b3b"];
+export const RATING_COLORS = ["#b42318", "#ee8c76", "#d3ccc7", "#5fb47f", "#1f7a47"];
 export const RATING_LABELS = ["Muy mala", "Mala", "Regular", "Buena", "Excelente"];
-export const NPS_COLORS = { detractor: "#c2410c", pasivo: "#b9c3bc", promotor: "#1d6b3b" } as const;
+export const NPS_COLORS = { detractor: "#b42318", pasivo: "#d3ccc7", promotor: "#1f7a47" } as const;
 
 const axisProps = {
   stroke: C.grid,
@@ -98,7 +99,7 @@ export function DistributionChart({ data }: { data: Record<string, number | stri
             <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} {...axisProps} />
             <YAxis type="category" dataKey="dim" width={150} {...axisProps} axisLine={false} tick={{ fill: C.text, fontSize: 12 }} />
             <Tooltip
-              cursor={{ fill: "rgba(29,107,59,0.06)" }}
+              cursor={{ fill: "rgba(240,104,56,0.08)" }}
               content={({ active, payload }) =>
                 active && payload?.length ? (
                   <TipBox
@@ -143,7 +144,7 @@ export function NpsChart({ data }: { data: { v: number; n: number; group: string
             <XAxis dataKey="v" {...axisProps} />
             <YAxis allowDecimals={false} {...axisProps} axisLine={false} width={44} />
             <Tooltip
-              cursor={{ fill: "rgba(29,107,59,0.06)" }}
+              cursor={{ fill: "rgba(240,104,56,0.08)" }}
               content={({ active, payload }) =>
                 active && payload?.length ? (
                   <TipBox title={`Puntaje ${payload[0].payload.v}`} rows={[{ label: "Respuestas", value: String(payload[0].payload.n), color: NPS_COLORS[payload[0].payload.group as keyof typeof NPS_COLORS] }]} />
@@ -174,7 +175,7 @@ export function HoursChart({ data }: { data: { h: number; n: number }[] }) {
           <XAxis dataKey="h" tickFormatter={(h) => `${h}h`} {...axisProps} interval="preserveStartEnd" />
           <YAxis allowDecimals={false} {...axisProps} axisLine={false} width={44} />
           <Tooltip
-            cursor={{ fill: "rgba(29,107,59,0.06)" }}
+            cursor={{ fill: "rgba(240,104,56,0.08)" }}
             content={({ active, payload }) =>
               active && payload?.length ? (
                 <TipBox title={`${payload[0].payload.h}:00 a ${payload[0].payload.h}:59`} rows={[{ label: "Encuestas", value: String(payload[0].payload.n), color: C.series }]} />
@@ -198,7 +199,7 @@ export function RankBars({ data, unit = "" }: { data: { label: string; n: number
       {data.map((d) => (
         <li key={d.label} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-sm" title={`${d.label}: ${d.n}${unit}`}>
           <span className="truncate text-tinta">{d.label}</span>
-          <span className="h-3 rounded-r bg-brote">
+          <span className="h-3 rounded-r bg-marca-suave">
             <span className="block h-full rounded-r" style={{ width: `${(d.n / max) * 100}%`, background: C.series, borderRadius: "0 4px 4px 0" }} />
           </span>
           <span className="w-8 text-right font-semibold tabular-nums text-tinta">{d.n}</span>

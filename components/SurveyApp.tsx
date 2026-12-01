@@ -116,7 +116,9 @@ function validateStep(step: number, a: Answers): Errors {
 
 // ---------- Componente principal ----------
 
-export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; origin: string }) {
+export type DemoMode = "ganador" | "perdedor";
+
+export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Status; origin: string; demo?: DemoMode }) {
   const [status, setStatus] = useState<Status>(initialStatus);
   const [justFinished, setJustFinished] = useState(false);
   const [step, setStep] = useState(0);
@@ -124,7 +126,7 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<keyof Answers, boolean>>>({});
   const [sending, setSending] = useState(false);
-  const [checking, setChecking] = useState(!initialStatus.participated);
+  const [checking, setChecking] = useState(!initialStatus.participated && !demo);
   const startedAt = useRef<number | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -132,7 +134,7 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
 
   // Segunda capa: id guardado en el navegador (por si borraron las cookies)
   useEffect(() => {
-    if (initialStatus.participated) return;
+    if (initialStatus.participated || demo) return;
     const ls = getOrCreateDeviceLs();
     fetch("/api/estado", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ deviceLs: ls }) })
       .then((r) => r.json())
@@ -141,7 +143,7 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
       })
       .catch(() => {})
       .finally(() => setChecking(false));
-  }, [initialStatus.participated]);
+  }, [initialStatus.participated, demo]);
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => {
     if (startedAt.current === null) startedAt.current = Date.now();
@@ -192,6 +194,24 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
     if (Object.values(e).some(Boolean)) return focusFirstError(e);
 
     setSending(true);
+
+    // Modo prueba: valida igual que la encuesta real, pero no envía ni guarda nada
+    if (demo) {
+      await new Promise((res) => setTimeout(res, 900));
+      setJustFinished(true);
+      setStatus({
+        participated: true,
+        winner: demo === "ganador",
+        code: demo === "ganador" ? "EF-PRUEBA" : null,
+        seq: demo === "ganador" ? PRIZE_EVERY : PRIZE_EVERY - 3,
+        prizeStatus: demo === "ganador" ? "pendiente" : null,
+        firstName: normalizeName(a.fullName).split(" ")[0] || null,
+      });
+      setSending(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
     try {
       const fingerprint = await browserFingerprint();
       const res = await fetch("/api/encuesta", {
@@ -261,6 +281,17 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
     }
   };
 
+  const restart = () => {
+    setStatus(EMPTY_STATUS);
+    setJustFinished(false);
+    setA(EMPTY);
+    setErrors({});
+    setTouched({});
+    setStep(0);
+    startedAt.current = null;
+    window.scrollTo({ top: 0 });
+  };
+
   // ---------- Pantallas finales ----------
 
   if (status.participated && status.winner && status.code) {
@@ -272,15 +303,17 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
         inStore={inStore}
         prizeStatus={status.prizeStatus}
         celebrate={justFinished}
+        demo={!!demo}
+        onRestart={demo ? restart : undefined}
       />
     );
   }
 
   if (status.participated) {
     return (
-      <Shell>
+      <Shell demo={!!demo}>
         <div className="anim-rise py-10">
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-brote text-hoja" aria-hidden>
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-marca-suave text-marca-texto" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
@@ -294,6 +327,11 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
               <p className="mt-6 rounded-xl border border-linea bg-white p-4 text-base">
                 Esta vez no tocó premio: se lo lleva una de cada {PRIZE_EVERY} encuestas. ¡Gracias por ayudarnos a mejorar!
               </p>
+              {demo && (
+                <button type="button" onClick={restart} className="mt-6 w-full rounded-2xl border-2 border-linea bg-white py-3 font-semibold">
+                  Probar de nuevo
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -313,7 +351,7 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
   const progress = ((step + 1) / STEPS.length) * 100;
 
   return (
-    <Shell>
+    <Shell demo={!!demo}>
       <div ref={topRef} className="scroll-mt-4" />
       {step === 0 && (
         <header className="pb-2 pt-6">
@@ -333,13 +371,13 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
             Paso {step + 1} de {STEPS.length}: {STEPS[step]}
           </span>
           {step > 0 && (
-            <button type="button" onClick={back} className="rounded px-1 font-medium text-hoja underline-offset-4 hover:underline">
+            <button type="button" onClick={back} className="rounded px-1 font-medium text-marca-texto underline-offset-4 hover:underline">
               Volver
             </button>
           )}
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-linea" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={3}>
-          <div className="h-full rounded-full bg-hoja transition-[width] duration-300" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-marca transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
       </nav>
 
@@ -500,7 +538,7 @@ export function SurveyApp({ initialStatus, origin }: { initialStatus: Status; or
         <button
           type="submit"
           disabled={sending || checking}
-          className="mt-8 w-full rounded-2xl bg-hoja px-6 py-4 font-display text-lg font-bold text-white shadow-[0_6px_0_0_var(--color-hoja-oscura)] transition active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-hoja-oscura)] disabled:opacity-60"
+          className="mt-8 w-full rounded-2xl bg-marca px-6 py-4 font-display text-lg font-bold text-white shadow-[0_6px_0_0_var(--color-marca-oscura)] transition active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-marca-oscura)] disabled:opacity-60"
         >
           {step < 2 ? "Continuar" : sending ? "Enviando…" : "Enviar encuesta"}
         </button>
@@ -513,20 +551,27 @@ const EMPTY_STATUS: Status = { participated: false, winner: false, code: null, s
 
 // ---------- Piezas de UI ----------
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, demo }: { children: ReactNode; demo?: boolean }) {
   return (
+    <>
+    {demo && (
+      <div role="note" className="bg-carbon px-5 py-2 text-center text-sm font-medium text-white">
+        Modo prueba: podés completarla las veces que quieras y no se guarda nada.
+      </div>
+    )}
     <main className="mx-auto min-h-dvh max-w-md px-5">
       <div className="flex items-center justify-between pt-5">
-        <Wordmark className="text-2xl" />
+        <Wordmark className="h-9" />
         <span className="text-sm text-gris">{branch.name.replace("Es Fresh ", "Sucursal ")}</span>
       </div>
       {children}
     </main>
+    </>
   );
 }
 
 const inputCls = (err: boolean) =>
-  `w-full rounded-xl border-2 bg-white px-4 py-3 text-base text-tinta outline-none transition placeholder:text-gris/60 focus:border-hoja ${
+  `w-full rounded-xl border-2 bg-white px-4 py-3 text-base text-tinta outline-none transition placeholder:text-gris/60 focus:border-marca ${
     err ? "border-error" : "border-linea"
   }`;
 
@@ -584,7 +629,7 @@ function EmailSuggestion({ email, onAccept }: { email: string; onAccept: (s: str
   return (
     <p className="mt-1.5 text-sm text-tinta">
       ¿Quisiste decir{" "}
-      <button type="button" onClick={() => onAccept(s)} className="font-semibold text-hoja underline underline-offset-2">
+      <button type="button" onClick={() => onAccept(s)} className="font-semibold text-marca-texto underline underline-offset-2">
         {s}
       </button>
       ?
@@ -600,7 +645,7 @@ function Check({ checked, onChange, children, error }: { checked: boolean; onCha
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--color-hoja)]"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--color-marca)]"
           aria-invalid={!!error}
         />
         <span>{children}</span>
@@ -629,12 +674,12 @@ function Rating({ id, label, value, onChange, error }: { id: string; label: stri
               onClick={() => onChange(n)}
               className={`flex h-14 items-center justify-center rounded-xl border-2 font-display text-xl font-bold tabular-nums transition ${
                 on
-                  ? "border-hoja bg-hoja text-white"
+                  ? "border-marca bg-marca text-white"
                   : value !== null && n < value
-                    ? "border-hoja/30 bg-brote text-hoja"
+                    ? "border-marca/30 bg-marca-suave text-marca-texto"
                     : error
                       ? "border-error/50 bg-white text-tinta"
-                      : "border-linea bg-white text-tinta hover:border-hoja/50"
+                      : "border-linea bg-white text-tinta hover:border-marca/50"
               }`}
             >
               {n}
@@ -644,7 +689,7 @@ function Rating({ id, label, value, onChange, error }: { id: string; label: stri
       </div>
       <div className="mt-1.5 grid grid-cols-5 gap-2 text-center text-[11px] leading-tight text-gris" aria-hidden>
         {RATING_WORDS.map((w, i) => (
-          <span key={w} className={value === i + 1 ? "font-bold text-hoja" : ""}>{w}</span>
+          <span key={w} className={value === i + 1 ? "font-bold text-marca-texto" : ""}>{w}</span>
         ))}
       </div>
       <FieldError id={`${id}-err`} msg={error} />
@@ -670,7 +715,7 @@ function YesNo({ label, value, onChange, error }: { label: string; value: boolea
               aria-checked={on}
               onClick={() => onChange(o.v)}
               className={`h-13 rounded-xl border-2 py-3 font-display text-lg font-bold transition ${
-                on ? "border-hoja bg-hoja text-white" : error ? "border-error/50 bg-white" : "border-linea bg-white hover:border-hoja/50"
+                on ? "border-marca bg-marca text-white" : error ? "border-error/50 bg-white" : "border-linea bg-white hover:border-marca/50"
               }`}
             >
               {o.t}
@@ -699,7 +744,7 @@ function Nps({ value, onChange, error }: { value: number | null; onChange: (v: n
               aria-checked={on}
               onClick={() => onChange(n)}
               className={`h-12 rounded-lg border-2 font-display text-lg font-bold tabular-nums transition ${
-                on ? "border-hoja bg-hoja text-white" : error ? "border-error/50 bg-white" : "border-linea bg-white hover:border-hoja/50"
+                on ? "border-marca bg-marca text-white" : error ? "border-error/50 bg-white" : "border-linea bg-white hover:border-marca/50"
               }`}
             >
               {n}

@@ -6,7 +6,7 @@ import { deliverPrizeAction, type ActionState } from "@/app/panel/actions";
 export function DeliverForm({ id, code }: { id: number; code: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(deliverPrizeAction, {});
   if (state.ok) {
-    return <p role="status" className="mt-2 rounded-lg bg-brote p-3 text-sm font-semibold text-hoja">{state.ok}</p>;
+    return <p role="status" className="mt-2 rounded-lg bg-marca-suave p-3 text-sm font-semibold text-marca-texto">{state.ok}</p>;
   }
   return (
     <form action={action} className="mt-3">
@@ -20,9 +20,9 @@ export function DeliverForm({ id, code }: { id: number; code: string }) {
           minLength={2}
           maxLength={120}
           placeholder="Ej: caja de alfajores, 10 % de descuento"
-          className="min-w-0 flex-1 rounded-lg border-2 border-linea px-3 py-2 text-sm outline-none focus:border-hoja"
+          className="min-w-0 flex-1 rounded-lg border-2 border-linea px-3 py-2 text-sm outline-none focus:border-marca"
         />
-        <button disabled={pending} className="whitespace-nowrap rounded-lg bg-hoja px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        <button disabled={pending} className="whitespace-nowrap rounded-lg bg-marca px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
           {pending ? "Guardando…" : `Entregar ${code}`}
         </button>
       </div>

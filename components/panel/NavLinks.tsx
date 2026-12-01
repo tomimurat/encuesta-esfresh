@@ -26,7 +26,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             >
               {it.label}
               {!!it.badge && (
-                <span className="rounded-full bg-lima px-2 py-0.5 text-xs font-bold text-hoja-oscura tabular-nums">{it.badge}</span>
+                <span className="rounded-full bg-lima px-2 py-0.5 text-xs font-bold text-carbon tabular-nums">{it.badge}</span>
               )}
             </Link>
           </li>

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { createUserAction, resetPasswordAction, type ActionState } from "@/app/panel/actions";
 
-const input = "mt-1 w-full rounded-lg border-2 border-linea bg-white px-3 py-2 text-sm outline-none focus:border-hoja";
+const input = "mt-1 w-full rounded-lg border-2 border-linea bg-white px-3 py-2 text-sm outline-none focus:border-marca";
 
 export function UserForms() {
   const [state, action, pending] = useActionState<ActionState, FormData>(createUserAction, {});
@@ -28,8 +28,8 @@ export function UserForms() {
         </label>
       </div>
       {state.error && <p role="alert" className="mt-3 text-sm font-medium text-error">{state.error}</p>}
-      {state.ok && <p role="status" className="mt-3 text-sm font-semibold text-hoja">{state.ok}</p>}
-      <button disabled={pending} className="mt-4 rounded-lg bg-hoja px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+      {state.ok && <p role="status" className="mt-3 text-sm font-semibold text-marca-texto">{state.ok}</p>}
+      <button disabled={pending} className="mt-4 rounded-lg bg-marca px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
         {pending ? "Creando…" : "Crear usuario"}
       </button>
     </form>
@@ -46,14 +46,14 @@ export function ResetPassword({ id }: { id: number }) {
       </button>
     );
   }
-  if (state.ok) return <span className="text-sm font-semibold text-hoja">{state.ok}</span>;
+  if (state.ok) return <span className="text-sm font-semibold text-marca-texto">{state.ok}</span>;
   return (
     <form action={action} className="flex items-center gap-1.5">
       <input type="hidden" name="id" value={id} />
       <label className="sr-only" htmlFor={`pw-${id}`}>Nueva contraseña</label>
       <input id={`pw-${id}`} name="password" type="password" minLength={8} required autoFocus placeholder="Nueva (mín. 8)" autoComplete="new-password"
-        className="w-40 rounded-lg border-2 border-linea px-2 py-1 text-sm outline-none focus:border-hoja" />
-      <button disabled={pending} className="rounded-lg bg-hoja px-3 py-1.5 text-sm font-semibold text-white">Guardar</button>
+        className="w-40 rounded-lg border-2 border-linea px-2 py-1 text-sm outline-none focus:border-marca" />
+      <button disabled={pending} className="rounded-lg bg-marca px-3 py-1.5 text-sm font-semibold text-white">Guardar</button>
       {state.error && <span className="text-xs text-error">{state.error}</span>}
     </form>
   );

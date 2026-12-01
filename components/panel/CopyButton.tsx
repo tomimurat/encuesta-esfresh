@@ -12,7 +12,7 @@ export function CopyButton({ text }: { text: string }) {
         setDone(true);
         setTimeout(() => setDone(false), 1800);
       }}
-      className="rounded-lg bg-hoja px-3 py-1.5 text-sm font-semibold text-white"
+      className="rounded-lg bg-marca px-3 py-1.5 text-sm font-semibold text-white"
     >
       {done ? "Copiado" : "Copiar link"}
     </button>

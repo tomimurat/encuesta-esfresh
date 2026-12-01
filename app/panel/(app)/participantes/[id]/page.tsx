@@ -21,14 +21,14 @@ export default async function Detalle({ params }: { params: Promise<{ id: string
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/panel/participantes" className="text-sm text-hoja underline-offset-4 hover:underline">Volver a participantes</Link>
+      <Link href="/panel/participantes" className="text-sm text-marca-texto underline-offset-4 hover:underline">Volver a participantes</Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">{r.full_name}</h1>
           <p className="text-sm text-gris">Encuesta N° {r.seq}, {dt(r.created_at)}</p>
         </div>
         {r.is_winner && (
-          <span className={`rounded-full px-3 py-1 text-sm font-bold ${r.prize_status === "entregado" ? "bg-brote text-hoja" : "bg-mandarina text-white"}`}>
+          <span className={`rounded-full px-3 py-1 text-sm font-bold ${r.prize_status === "entregado" ? "bg-marca-suave text-marca-texto" : "bg-marca text-white"}`}>
             Ganador: {r.prize_code}
           </span>
         )}
@@ -55,11 +55,11 @@ export default async function Detalle({ params }: { params: Promise<{ id: string
       <section className="mt-5 rounded-xl border border-linea bg-white p-5">
         <h2 className="font-display text-lg font-bold">Contacto</h2>
         <dl className="mt-3 grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
-          <dt className="text-gris">Email</dt><dd><a className="text-hoja underline-offset-4 hover:underline" href={`mailto:${r.email}`}>{r.email}</a></dd>
+          <dt className="text-gris">Email</dt><dd><a className="text-marca-texto underline-offset-4 hover:underline" href={`mailto:${r.email}`}>{r.email}</a></dd>
           <dt className="text-gris">Celular</dt>
           <dd>
             {formatArPhone(r.phone)}{" "}
-            <a className="ml-2 text-hoja underline-offset-4 hover:underline" href={`https://wa.me/549${r.phone}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a>
+            <a className="ml-2 text-marca-texto underline-offset-4 hover:underline" href={`https://wa.me/549${r.phone}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a>
           </dd>
           <dt className="text-gris">Acepta ofertas</dt><dd>{r.marketing_opt_in ? "Sí" : "No"}</dd>
           <dt className="text-gris">Llegó por</dt><dd>{ORIGINS[r.origin as OriginId] ?? r.origin}</dd>

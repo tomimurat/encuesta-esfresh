@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 /*
-  Paleta "mercado": verde hoja, mandarina de góndola y lima para el momento ganador.
-  Fondo blanco con un dejo verde (no crema).
+  Marca Es Fresh: naranja #F06838 con blanco.
+  - marca: fondos y piezas grandes (botones con texto grande en negrita).
+  - marca-texto: el mismo naranja oscurecido para texto chico sobre blanco (5:1).
+  - lima solo aparece en el momento ganador.
 */
 @theme {
-  --color-hoja: #1d6b3b;
-  --color-hoja-oscura: #12482a;
-  --color-brote: #e3f1e5;
-  --color-mandarina: #ff7a1a;
-  --color-mandarina-oscura: #d65e05;
+  --color-marca: #f06838;
+  --color-marca-texto: #c2461a;
+  --color-marca-oscura: #a63a12;
+  --color-marca-suave: #fdebe3;
+  --color-carbon: #231a15;
   --color-lima: #d4e94b;
-  --color-tinta: #14251b;
-  --color-gris: #5d6d62;
-  --color-linea: #d7e2d9;
-  --color-fondo: #f6f9f5;
-  --color-error: #b3261e;
+  --color-tinta: #231a15;
+  --color-gris: #6b6460;
+  --color-linea: #e8e1dc;
+  --color-fondo: #f7f6f5;
+  --color-error: #b42318;
 
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
@@ -33,7 +35,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-mandarina);
+  outline: 3px solid var(--color-carbon);
   outline-offset: 2px;
 }
 

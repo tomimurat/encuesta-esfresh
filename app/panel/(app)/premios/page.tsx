@@ -53,9 +53,9 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
           autoComplete="off"
           autoCapitalize="characters"
           placeholder="Código EF-XXXXXX o celular"
-          className="min-w-0 flex-1 rounded-xl border-2 border-linea bg-white px-4 py-3 font-display text-xl font-bold tracking-wide outline-none placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:tracking-normal focus:border-hoja"
+          className="min-w-0 flex-1 rounded-xl border-2 border-linea bg-white px-4 py-3 font-display text-xl font-bold tracking-wide outline-none placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:tracking-normal focus:border-marca"
         />
-        <button className="rounded-xl bg-hoja px-5 font-semibold text-white">Buscar</button>
+        <button className="rounded-xl bg-marca px-5 font-semibold text-white">Buscar</button>
       </form>
 
       {found && (
@@ -66,9 +66,9 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
             </p>
           ) : (
             found.map((r) => (
-              <article key={r.id} className={`mb-3 rounded-xl border-2 p-5 ${r.prize_status === "pendiente" ? "border-mandarina bg-white" : "border-linea bg-white"}`}>
+              <article key={r.id} className={`mb-3 rounded-xl border-2 p-5 ${r.prize_status === "pendiente" ? "border-marca bg-white" : "border-linea bg-white"}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-display text-3xl font-extrabold tracking-wide text-hoja">{r.prize_code}</p>
+                  <p className="font-display text-3xl font-extrabold tracking-wide text-marca-texto">{r.prize_code}</p>
                   <StatusPill status={r.prize_status} />
                 </div>
                 <p className="mt-1 text-lg font-semibold">{r.full_name}</p>
@@ -78,7 +78,7 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
                 {r.prize_status === "pendiente" ? (
                   <DeliverForm id={r.id} code={r.prize_code} />
                 ) : (
-                  <p className="mt-3 rounded-lg bg-brote p-3 text-sm">
+                  <p className="mt-3 rounded-lg bg-marca-suave p-3 text-sm">
                     Ya se entregó: <strong>{r.prize_description}</strong>, por {r.prize_delivered_by} el {dt(r.prize_delivered_at!)} h. No lo entregues de nuevo.
                   </p>
                 )}
@@ -98,7 +98,7 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
                   <p className="font-semibold">{r.full_name}</p>
                   <p className="text-gris">{formatArPhone(r.phone)}, ganó el {dt(r.created_at)} (encuesta N° {r.seq})</p>
                 </div>
-                <Link href={`/panel/premios?q=${r.prize_code}`} className="rounded-lg border border-linea px-3 py-1.5 font-semibold text-hoja hover:border-hoja/50">
+                <Link href={`/panel/premios?q=${r.prize_code}`} className="rounded-lg border border-linea px-3 py-1.5 font-semibold text-marca-texto hover:border-marca/50">
                   {r.prize_code}
                 </Link>
               </li>
@@ -131,8 +131,8 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
 
 function StatusPill({ status }: { status: string }) {
   return status === "entregado" ? (
-    <span className="rounded-full bg-brote px-3 py-1 text-sm font-bold text-hoja">Entregado</span>
+    <span className="rounded-full bg-marca-suave px-3 py-1 text-sm font-bold text-marca-texto">Entregado</span>
   ) : (
-    <span className="rounded-full bg-mandarina px-3 py-1 text-sm font-bold text-white">Pendiente de entrega</span>
+    <span className="rounded-full bg-marca px-3 py-1 text-sm font-bold text-white">Pendiente de entrega</span>
   );
 }

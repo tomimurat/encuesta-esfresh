@@ -43,9 +43,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         />
         <Stat label="Encontraron todo" value={pct(s.foundAll)} sub="de lo que buscaban" />
         <Stat label="Les ofrecieron promos" value={pct(s.promos)} sub="bancarias o descuentos" />
-        <Link href="/panel/premios" className="rounded-xl border border-linea bg-white p-4 transition hover:border-hoja/40">
+        <Link href="/panel/premios" className="rounded-xl border border-linea bg-white p-4 transition hover:border-marca/40">
           <p className="text-sm text-gris">Premios</p>
-          <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-mandarina-oscura">{s.prizes.pending}</p>
+          <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-marca-texto">{s.prizes.pending}</p>
           <p className="text-xs text-gris">por entregar, {s.prizes.delivered} entregados</p>
         </Link>
       </section>
@@ -66,8 +66,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <span>{label}</span>
                   <span className="font-display text-xl font-bold tabular-nums">{v == null ? "–" : f1(v as number)}</span>
                 </div>
-                <div className="mt-1 h-2 rounded-full bg-brote">
-                  <div className="h-full rounded-full bg-hoja" style={{ width: v == null ? 0 : `${(((v as number) - 1) / 4) * 100}%` }} />
+                <div className="mt-1 h-2 rounded-full bg-marca-suave">
+                  <div className="h-full rounded-full bg-marca" style={{ width: v == null ? 0 : `${(((v as number) - 1) / 4) * 100}%` }} />
                 </div>
               </li>
             ))}

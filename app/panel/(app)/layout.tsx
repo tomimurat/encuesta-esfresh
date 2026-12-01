@@ -25,9 +25,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="bg-hoja-oscura text-white md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col">
+      <aside className="bg-carbon text-white md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col">
         <div className="flex items-center justify-between px-4 pt-4 md:block md:px-5 md:pt-6">
-          <Wordmark light className="text-xl" />
+          <Wordmark light className="h-7" />
           <p className="hidden text-xs text-white/60 md:mt-1 md:block">Panel de encuestas</p>
           <form action={logoutAction} className="md:hidden">
             <button className="text-sm text-white/80 underline-offset-4 hover:underline">Salir</button>

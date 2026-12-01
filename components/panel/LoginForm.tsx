@@ -33,12 +33,12 @@ export function LoginForm() {
     <form onSubmit={onSubmit}>
       <label className="mt-6 block text-sm font-semibold" htmlFor="username">Usuario</label>
       <input id="username" name="username" autoComplete="username" required autoCapitalize="none"
-        className="mt-1.5 w-full rounded-lg border-2 border-linea px-3 py-2.5 outline-none focus:border-hoja" />
+        className="mt-1.5 w-full rounded-lg border-2 border-linea px-3 py-2.5 outline-none focus:border-marca" />
       <label className="mt-4 block text-sm font-semibold" htmlFor="password">Contraseña</label>
       <input id="password" name="password" type="password" autoComplete="current-password" required
-        className="mt-1.5 w-full rounded-lg border-2 border-linea px-3 py-2.5 outline-none focus:border-hoja" />
+        className="mt-1.5 w-full rounded-lg border-2 border-linea px-3 py-2.5 outline-none focus:border-marca" />
       {error && <p role="alert" className="mt-4 text-sm font-medium text-error">{error}</p>}
-      <button disabled={busy} className="mt-6 w-full rounded-lg bg-hoja py-3 font-semibold text-white disabled:opacity-60">
+      <button disabled={busy} className="mt-6 w-full rounded-lg bg-marca py-3 font-semibold text-white disabled:opacity-60">
         {busy ? "Ingresando…" : "Ingresar"}
       </button>
     </form>

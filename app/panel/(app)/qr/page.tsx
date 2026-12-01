@@ -21,8 +21,8 @@ export default async function QrPage() {
   const items = await Promise.all(
     LINKS.map(async (l) => {
       const url = `${base}/?o=${l.o}`;
-      const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#12482a", light: "#ffffff" } });
-      const png = await QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#12482a", light: "#ffffff" } });
+      const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#231a15", light: "#ffffff" } });
+      const png = await QRCode.toDataURL(url, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#231a15", light: "#ffffff" } });
       return { ...l, url, svg, png };
     }),
   );
@@ -40,7 +40,7 @@ export default async function QrPage() {
             <p className="mt-3 break-all rounded-lg bg-fondo px-3 py-2 text-xs">{it.url}</p>
             <div className="mt-3 flex gap-2">
               <CopyButton text={it.url} />
-              <a href={it.png} download={`encuesta-esfresh-${it.o}.png`} className="rounded-lg border border-linea px-3 py-1.5 text-sm font-semibold text-hoja">
+              <a href={it.png} download={`encuesta-esfresh-${it.o}.png`} className="rounded-lg border border-linea px-3 py-1.5 text-sm font-semibold text-marca-texto">
                 Descargar PNG
               </a>
             </div>

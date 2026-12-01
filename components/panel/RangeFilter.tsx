@@ -18,7 +18,7 @@ export function RangeFilter({ base, preset, from, to, extra = {} }: { base: stri
             key={p.r}
             href={base + qs({ r: p.r })}
             aria-current={preset === p.r ? "true" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${preset === p.r ? "bg-hoja text-white" : "text-gris hover:text-tinta"}`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ${preset === p.r ? "bg-marca text-white" : "text-gris hover:text-tinta"}`}
           >
             {p.label}
           </Link>
@@ -32,7 +32,7 @@ export function RangeFilter({ base, preset, from, to, extra = {} }: { base: stri
         <span className="text-gris">a</span>
         <label className="sr-only" htmlFor="hasta">Hasta</label>
         <input id="hasta" type="date" name="hasta" defaultValue={to ?? ""} className="rounded-lg border border-linea bg-white px-2 py-1.5" />
-        <button className={`rounded-lg px-3 py-1.5 font-medium ${preset === "custom" ? "bg-hoja text-white" : "border border-linea bg-white text-tinta"}`}>Aplicar</button>
+        <button className={`rounded-lg px-3 py-1.5 font-medium ${preset === "custom" ? "bg-marca text-white" : "border border-linea bg-white text-tinta"}`}>Aplicar</button>
       </form>
     </div>
   );

@@ -42,7 +42,7 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
         </div>
         <a
           href={`/api/panel/export${qs({})}`}
-          className="rounded-lg border border-linea bg-white px-4 py-2 text-sm font-semibold text-hoja hover:border-hoja/50"
+          className="rounded-lg border border-linea bg-white px-4 py-2 text-sm font-semibold text-marca-texto hover:border-marca/50"
         >
           Descargar CSV
         </a>
@@ -63,10 +63,10 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
             <option value="entregados">Ganadores con premio entregado</option>
           </select>
           <label className="flex items-center gap-2 rounded-lg border border-linea bg-white px-3 py-2">
-            <input type="checkbox" name="f" value="1" defaultChecked={pf.flagged} className="accent-[var(--color-hoja)]" />
+            <input type="checkbox" name="f" value="1" defaultChecked={pf.flagged} className="accent-[var(--color-marca)]" />
             Solo con alertas
           </label>
-          <button className="rounded-lg bg-hoja px-4 py-2 font-semibold text-white">Filtrar</button>
+          <button className="rounded-lg bg-marca px-4 py-2 font-semibold text-white">Filtrar</button>
           {(pf.q || pf.winners || pf.flagged) && (
             <Link href={`/panel/participantes?${new URLSearchParams(rangeQs)}`} className="px-2 text-gris underline underline-offset-4">Limpiar</Link>
           )}
@@ -92,9 +92,9 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
           </thead>
           <tbody className="divide-y divide-linea">
             {rows.map((r) => (
-              <tr key={r.id} className={`hover:bg-brote/50 ${r.is_winner ? "bg-lima/15" : ""}`}>
+              <tr key={r.id} className={`hover:bg-marca-suave/50 ${r.is_winner ? "bg-lima/15" : ""}`}>
                 <td className="px-3 py-2.5 font-semibold tabular-nums">
-                  <Link href={`/panel/participantes/${r.id}`} className="text-hoja underline-offset-4 hover:underline">{r.seq}</Link>
+                  <Link href={`/panel/participantes/${r.id}`} className="text-marca-texto underline-offset-4 hover:underline">{r.seq}</Link>
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-gris">
                   {new Date(r.created_at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Cordoba", hourCycle: "h23" })}
@@ -103,7 +103,7 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
                   <Link href={`/panel/participantes/${r.id}`} className="font-medium hover:underline">{r.full_name}</Link>
                   <span className="block text-xs text-gris">{r.email}</span>
                   {r.flags.length > 0 && (
-                    <span className="mt-0.5 inline-block rounded bg-mandarina/15 px-1.5 text-xs text-mandarina-oscura" title={r.flags.map((f) => FLAG_LABELS[f] ?? f).join(", ")}>
+                    <span className="mt-0.5 inline-block rounded bg-marca/15 px-1.5 text-xs text-marca-texto" title={r.flags.map((f) => FLAG_LABELS[f] ?? f).join(", ")}>
                       Alerta: {r.flags.map((f) => FLAG_LABELS[f] ?? f).join(", ")}
                     </span>
                   )}
@@ -121,7 +121,7 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
                   {r.is_winner ? (
                     <span className="block">
                       <span className="font-semibold tabular-nums">{r.prize_code}</span>
-                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${r.prize_status === "entregado" ? "bg-brote text-hoja" : "bg-mandarina text-white"}`}>
+                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${r.prize_status === "entregado" ? "bg-marca-suave text-marca-texto" : "bg-marca text-white"}`}>
                         {r.prize_status === "entregado" ? "Entregado" : "Pendiente"}
                       </span>
                     </span>

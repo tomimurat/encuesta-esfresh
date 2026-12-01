@@ -12,6 +12,8 @@ interface Props {
   inStore: boolean;
   prizeStatus?: string | null;
   celebrate?: boolean;
+  demo?: boolean;
+  onRestart?: () => void;
 }
 
 const branch = BRANCHES[DEFAULT_BRANCH];
@@ -26,14 +28,14 @@ function useClock() {
   return now;
 }
 
-export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celebrate = true }: Props) {
+export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celebrate = true, demo = false, onRestart }: Props) {
   const now = useClock();
   const delivered = prizeStatus === "entregado";
 
   useEffect(() => {
     if (!celebrate || delivered) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const colors = ["#d4e94b", "#ffffff", "#1d6b3b", "#ffd166"];
+    const colors = ["#ffffff", "#ffd166", "#d4e94b", "#231a15"];
     const end = Date.now() + 2200;
     const shoot = () => {
       confetti({ particleCount: 6, angle: 60, spread: 70, origin: { x: 0, y: 0.7 }, colors, scalar: 1.1 });
@@ -55,7 +57,8 @@ export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celeb
 
   return (
     <main
-      className="relative min-h-dvh overflow-hidden bg-mandarina text-white"
+      className="relative min-h-dvh overflow-hidden text-white"
+      style={{ background: "linear-gradient(180deg, #f06838 0%, #f06838 45%, #c2461a 100%)" }}
       aria-live="polite"
     >
       {/* Rayos de fondo */}
@@ -70,10 +73,10 @@ export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celeb
 
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
         <div className="flex items-center justify-between">
-          <Wordmark light className="text-xl" />
-          <div className="text-right leading-tight">
+          <Wordmark light className="h-7" />
+          <div className="rounded-xl bg-black/20 px-3 py-1.5 text-right leading-tight">
             <div className="font-display text-lg font-bold tabular-nums" aria-label="Hora actual">{time}</div>
-            <div className="text-xs text-white/85">{date}</div>
+            <div className="text-xs font-medium text-white">{date}</div>
           </div>
         </div>
 
@@ -90,16 +93,24 @@ export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celeb
           <div
             className={`ticket relative overflow-hidden rounded-2xl bg-white px-6 py-6 text-center text-tinta shadow-[0_18px_40px_-12px_rgba(80,30,0,0.55)] ${delivered ? "" : "anim-pulse"}`}
           >
+            {demo && (
+              <p
+                className="-mx-6 -mt-6 mb-4 py-1.5 text-sm font-bold text-white"
+                style={{ background: "repeating-linear-gradient(-45deg, #231a15 0 12px, #3a2c24 12px 24px)" }}
+              >
+                PRUEBA: no válido para retirar premio
+              </p>
+            )}
             {!delivered && (
               <span aria-hidden className="anim-sweep absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-lima/50 to-transparent" />
             )}
             <p className="text-sm text-gris">Código de premio</p>
-            <p className="mt-1 select-all font-display text-[2.6rem] font-extrabold tracking-wider text-hoja tabular-nums">
+            <p className="mt-1 select-all font-display text-[2.6rem] font-extrabold tracking-wider text-marca-texto tabular-nums">
               {code}
             </p>
             <div className="mx-auto my-4 border-t-2 border-dashed border-linea" />
             {delivered ? (
-              <p className="font-semibold text-hoja">Este premio ya fue retirado. ¡Gracias por participar!</p>
+              <p className="font-semibold text-marca-texto">Este premio ya fue retirado. ¡Gracias por participar!</p>
             ) : inStore ? (
               <>
                 <p className="font-display text-2xl font-bold leading-tight">Mostrale esta pantalla al cajero</p>
@@ -120,6 +131,11 @@ export function WinnerScreen({ firstName, code, seq, inStore, prizeStatus, celeb
         <div className="mt-auto pt-8 text-center text-sm text-white/90">
           {!delivered && <p>Si perdés el código, con tu número de celular lo encontramos.</p>}
           <p className="mt-1 text-white/75">La hora en vivo confirma que esta pantalla no es una captura.</p>
+          {onRestart && (
+            <button type="button" onClick={onRestart} className="mt-5 w-full rounded-2xl bg-white/15 py-3 font-semibold text-white ring-1 ring-white/40">
+              Probar de nuevo
+            </button>
+          )}
         </div>
       </div>
     </main>

@@ -5,6 +5,7 @@ Encuesta de satisfacción propia (sin Google Forms) para Es Fresh Colón, con pr
 - **Encuesta pública** (`/`): 3 pasos para celular, con validación de datos y la pregunta "¿Qué productos te gustaría encontrar?", que aparece solo si el cliente responde **No**.
 - **Ganador cada 10 encuestas**: las encuestas N° 10, 20, 30… ganan. Ven una animación con un código `EF-XXXXXX`. Si entraron por el QR de la sucursal, la pantalla les pide mostrársela al cajero. Si no, les indica que retiren el premio en la sucursal. El premio no vence.
 - **Panel interno** (`/panel`): resumen con gráficos, listado de participantes con filtros y exportación a CSV, búsqueda y entrega de premios, generador de QR y gestión de usuarios.
+- **Links de prueba** (`/test-ganador`, `/test-ganador?o=wa`, `/test-perdedor`): la misma encuesta con resultado forzado, sin guardar nada. El código de prueba es `EF-PRUEBA` y el cupón lo marca como no válido. Se apagan con la variable `DISABLE_TEST_ROUTES=1`.
 
 ## Stack
 
@@ -34,7 +35,8 @@ Next.js 15 (App Router), Postgres (Neon en Vercel), Tailwind 4 y Recharts. Las t
    | `ADMIN_USER` | usuario del primer administrador, ej. `tomas` |
    | `ADMIN_PASSWORD` | su contraseña (mínimo 8 caracteres) |
    | `IP_SALT` | otro texto aleatorio (anonimiza las IP) |
-   | `PUBLIC_URL` | *(opcional)* dominio final, ej. `https://encuesta.esfresh.com.ar`, para que los QR lo usen |
+   | `PUBLIC_URL` | *(opcional)* dominio final, para que los QR lo usen aunque abras el panel desde otra dirección |
+   | `DISABLE_TEST_ROUTES` | *(opcional)* `1` para apagar los links de prueba |
 
 5. **Redeploy** y entrá a `/panel`. El administrador se crea solo la primera vez, si la tabla de usuarios está vacía.
 
@@ -86,6 +88,7 @@ Crea encuestas reales: corrélo en local o contra una rama de prueba de Neon, **
 
 ## Personalización
 
-- **Logo**: reemplazá `components/Wordmark.tsx` (hoy es una marca provisoria).
+- **Logo**: `public/logo-naranja.png` y `public/logo-blanco.png` (generados del logo oficial). Con un SVG del logo quedan más nítidos.
 - **Cada cuántas encuestas hay premio, tiempo mínimo y límite por IP**: `lib/config.ts`.
-- **Colores**: `app/globals.css` (bloque `@theme`).
+- **Colores**: `app/globals.css` (bloque `@theme`). Naranja de marca `#F06838`.
+- **Región**: `vercel.json` fija las funciones en São Paulo (`gru1`), la más cercana a Córdoba.
