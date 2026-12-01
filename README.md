@@ -1,0 +1,91 @@
+# Encuesta Es Fresh
+
+Encuesta de satisfacción propia (sin Google Forms) para Es Fresh Colón, con premio sorpresa cada 10 encuestas y panel interno con resultados.
+
+- **Encuesta pública** (`/`): 3 pasos para celular, con validación de datos y la pregunta "¿Qué productos te gustaría encontrar?", que aparece solo si el cliente responde **No**.
+- **Ganador cada 10 encuestas**: las encuestas N° 10, 20, 30… ganan. Ven una animación con un código `EF-XXXXXX`. Si entraron por el QR de la sucursal, la pantalla les pide mostrársela al cajero. Si no, les indica que retiren el premio en la sucursal. El premio no vence.
+- **Panel interno** (`/panel`): resumen con gráficos, listado de participantes con filtros y exportación a CSV, búsqueda y entrega de premios, generador de QR y gestión de usuarios.
+
+## Stack
+
+Next.js 15 (App Router), Postgres (Neon en Vercel), Tailwind 4 y Recharts. Las tablas se crean solas en el primer acceso.
+
+## Deploy en Vercel
+
+1. **Subí el código a GitHub**
+
+   ```bash
+   cd encuesta-esfresh
+   git remote add origin https://github.com/tomimurat/encuesta-esfresh.git
+   git push -u origin main
+   ```
+
+   (Antes creá el repo vacío `encuesta-esfresh` en GitHub, sin README.)
+
+2. **Importalo en Vercel**: *Add New → Project →* elegí el repo. El framework se detecta solo (Next.js).
+
+3. **Base de datos**: en el proyecto de Vercel andá a *Storage → Create Database → Neon (Postgres)* y conectala al proyecto. Eso carga `DATABASE_URL` sola.
+
+4. **Variables de entorno** (*Settings → Environment Variables*):
+
+   | Variable | Valor |
+   |---|---|
+   | `SESSION_SECRET` | texto aleatorio largo (`openssl rand -hex 32`) |
+   | `ADMIN_USER` | usuario del primer administrador, ej. `tomas` |
+   | `ADMIN_PASSWORD` | su contraseña (mínimo 8 caracteres) |
+   | `IP_SALT` | otro texto aleatorio (anonimiza las IP) |
+   | `PUBLIC_URL` | *(opcional)* dominio final, ej. `https://encuesta.esfresh.com.ar`, para que los QR lo usen |
+
+5. **Redeploy** y entrá a `/panel`. El administrador se crea solo la primera vez, si la tabla de usuarios está vacía.
+
+6. En **Panel → QR y links** descargá el QR de la sucursal para imprimir, y los links de WhatsApp y redes. Cada link registra por dónde llegó el cliente.
+
+7. En **Panel → Usuarios** creá un usuario con rol **Caja** para cada cajero: solo ve la pantalla de Premios.
+
+## Cómo se evita que alguien participe dos veces
+
+| Capa | Qué bloquea |
+|---|---|
+| Email único (sin distinguir mayúsculas) | La misma persona con el mismo email |
+| Celular único, normalizado | `351 522-6065`, `+54 9 351 5226065` y `0351 15 522-6065` se toman como el mismo número |
+| Cookie del dispositivo (2 años) | Volver a entrar desde el mismo navegador |
+| ID guardado en el navegador (localStorage) | Borrar solo las cookies |
+| Huella del navegador | No bloquea (dos celulares iguales pueden coincidir), pero la encuesta queda marcada con alerta en el panel |
+| Campo trampa invisible y tiempo mínimo de 8 s | Bots |
+| Máximo 25 encuestas por IP por hora | Envíos masivos. El límite es alto porque el WiFi de la sucursal es compartido |
+| Pantalla "Ya participaste" | Al volver a entrar, el ganador ve de nuevo su código y su estado |
+
+El número de encuesta y la condición de ganador se asignan **en una sola sentencia SQL atómica**: si llegan varias encuestas al mismo tiempo, ninguna recibe el mismo número y no quedan huecos.
+
+La validación de datos corre igual en el navegador y en el servidor (`lib/validation.ts`).
+
+## Entregar un premio
+
+1. El cliente muestra la pantalla de ganador. La hora en vivo en la pantalla confirma que no es una captura.
+2. El cajero entra a **Panel → Premios**, busca el código (o el celular del cliente) y escribe qué premio se entregó. El premio lo asigna marketing.
+3. Queda registrado quién lo entregó y cuándo. Si se vuelve a buscar el código, el panel avisa que ya se entregó.
+
+## Desarrollo local
+
+```bash
+npm install
+npm run dev        # sin DATABASE_URL usa un Postgres embebido (PGlite) en ./.data
+```
+
+Usuario local por defecto: `admin` / `esfresh-dev`. Solo existe en local: en Vercel se usan `ADMIN_USER` y `ADMIN_PASSWORD`.
+
+## Simulador
+
+`scripts/simular.mjs` prueba los formatos erróneos, los bots, la repetición por email, celular y dispositivo, 45 envíos simultáneos, que ganen exactamente las encuestas múltiplos de 10 y el límite por IP.
+
+```bash
+BASE_URL=http://localhost:3000 npm run simular
+```
+
+Crea encuestas reales: corrélo en local o contra una rama de prueba de Neon, **nunca contra producción**.
+
+## Personalización
+
+- **Logo**: reemplazá `components/Wordmark.tsx` (hoy es una marca provisoria).
+- **Cada cuántas encuestas hay premio, tiempo mínimo y límite por IP**: `lib/config.ts`.
+- **Colores**: `app/globals.css` (bloque `@theme`).
