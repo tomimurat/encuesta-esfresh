@@ -54,10 +54,10 @@ export async function deliverPrizeAction(_prev: ActionState, form: FormData): Pr
   return { ok: `Premio ${rows[0].prize_code} marcado como entregado.` };
 }
 
-/** Solo administradores: da 24 horas más (desde ahora) a un premio pendiente o vencido. */
+/** Administradores y cajeros: da 24 horas más (desde ahora) a un premio pendiente o vencido. */
 export async function extendPrizeAction(form: FormData) {
   const s = await getSession();
-  if (!s || s.role !== "admin") return;
+  if (!s) return;
   const id = Number(form.get("id"));
   const db = await getDb();
   await db.query(

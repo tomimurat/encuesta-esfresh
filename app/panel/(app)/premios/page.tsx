@@ -52,7 +52,6 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
     ),
     db.query<PrizeRow>(`SELECT ${COLS} FROM surveys WHERE prize_status = 'entregado' ORDER BY prize_delivered_at DESC LIMIT 15`),
   ]);
-  const isAdmin = s.role === "admin";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -112,11 +111,7 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
                     <p className="font-semibold text-error">
                       Venció el {dt(r.prize_expires_at!)} h. No corresponde entregarlo.
                     </p>
-                    {isAdmin ? (
-                      <ExtendButton id={r.id} />
-                    ) : (
-                      <p className="mt-1 text-gris">Si el cliente insiste, consultá con un administrador: puede extender el plazo.</p>
-                    )}
+                    <ExtendButton id={r.id} />
                   </div>
                 ) : (
                   <p className="mt-3 rounded-lg bg-marca-suave p-3 text-sm">
@@ -166,7 +161,7 @@ export default async function Premios({ searchParams }: { searchParams: Promise<
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-gris line-through">{r.prize_code}</span>
-                  {isAdmin && <ExtendButton id={r.id} compact />}
+                  <ExtendButton id={r.id} compact />
                 </div>
               </li>
             ))}

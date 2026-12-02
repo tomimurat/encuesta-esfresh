@@ -66,7 +66,7 @@ La validación de datos corre igual en el navegador y en el servidor (`lib/valid
 1. El cliente muestra la pantalla de ganador. La hora en vivo en la pantalla confirma que no es una captura.
 2. El cajero entra a **Panel → Premios**, busca el código (o el celular del cliente) y escribe qué premio se entregó. El premio lo asigna marketing.
 3. Queda registrado quién lo entregó y cuándo. Si se vuelve a buscar el código, el panel avisa que ya se entregó.
-4. Pasadas las 24 horas el premio figura como **Vencido** y no se puede entregar. Un administrador puede darle 24 horas más con *Extender 24 h*. El plazo se cambia en `PRIZE_CLAIM_HOURS` (`lib/config.ts`).
+4. Pasadas las 24 horas el premio figura como **Vencido** y no se puede entregar. Un administrador o un cajero puede darle 24 horas más con *Extender 24 h*. El plazo se cambia en `PRIZE_CLAIM_HOURS` (`lib/config.ts`).
 
 ## Desarrollo local
 

@@ -321,7 +321,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
           {justFinished ? (
             <>
               <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] tracking-tight">
-                ¡Gracias{status.firstName ? `, ${status.firstName}` : ""}!
+                ¡Listo{status.firstName ? `, ${status.firstName}` : ""}!
               </h1>
               <p className="mt-3 text-lg text-gris">Tu opinión ya quedó registrada.</p>
               <p className="mt-6 text-lg leading-snug">
