@@ -79,7 +79,8 @@ export async function dashboardStats(range: Range) {
     ),
     db.query(`SELECT value FROM counters WHERE id = 'encuestas'`),
     db.query(
-      `SELECT count(*) FILTER (WHERE prize_status = 'pendiente') AS pending,
+      `SELECT count(*) FILTER (WHERE prize_status = 'pendiente' AND (prize_expires_at IS NULL OR prize_expires_at > now())) AS pending,
+              count(*) FILTER (WHERE prize_status = 'pendiente' AND prize_expires_at <= now()) AS expired,
               count(*) FILTER (WHERE prize_status = 'entregado') AS delivered
        FROM surveys WHERE is_winner`,
     ),
@@ -149,7 +150,7 @@ export async function dashboardStats(range: Range) {
     nps: total ? Math.round((Number(k.promoters) - Number(k.detractors)) * 100) : null,
     npsShares: total ? { promoters: Number(k.promoters), detractors: Number(k.detractors) } : null,
     winnersInRange: num(k.winners),
-    prizes: { pending: num(prizes.rows[0]?.pending), delivered: num(prizes.rows[0]?.delivered) },
+    prizes: { pending: num(prizes.rows[0]?.pending), delivered: num(prizes.rows[0]?.delivered), expired: num(prizes.rows[0]?.expired) },
     totalAllTime: num(counter.rows[0]?.value),
     nextWinnerIn,
     days,

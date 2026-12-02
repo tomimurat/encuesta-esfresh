@@ -51,8 +51,12 @@ CREATE TABLE IF NOT EXISTS surveys (
   prize_description   text,
   prize_delivered_at  timestamptz,
   prize_delivered_by  text,
+  prize_expires_at    timestamptz,
   CONSTRAINT found_all_consistency CHECK (q_found_all OR q_missing_products IS NOT NULL)
 );
+-- Bases creadas antes del vencimiento de premios
+ALTER TABLE surveys ADD COLUMN IF NOT EXISTS prize_expires_at timestamptz;
+
 CREATE UNIQUE INDEX IF NOT EXISTS surveys_email_uq   ON surveys (email);
 CREATE UNIQUE INDEX IF NOT EXISTS surveys_phone_uq   ON surveys (phone);
 CREATE UNIQUE INDEX IF NOT EXISTS surveys_device_uq  ON surveys (device_id);

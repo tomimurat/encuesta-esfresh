@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const s = await requireSession();
   const db = await getDb();
-  const { rows } = await db.query<{ n: string }>("SELECT count(*)::text AS n FROM surveys WHERE prize_status = 'pendiente'");
+  const { rows } = await db.query<{ n: string }>("SELECT count(*)::text AS n FROM surveys WHERE prize_status = 'pendiente' AND (prize_expires_at IS NULL OR prize_expires_at > now())");
   const pending = Number(rows[0].n);
 
   const items: NavItem[] =

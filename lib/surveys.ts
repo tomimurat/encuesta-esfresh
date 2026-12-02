@@ -1,7 +1,7 @@
 import "server-only";
 import { randomInt } from "crypto";
 import { getDb } from "./db";
-import { MAX_PER_IP_PER_HOUR, MIN_FILL_MS, PRIZE_EVERY, DEFAULT_BRANCH, type OriginId } from "./config";
+import { MAX_PER_IP_PER_HOUR, MIN_FILL_MS, PRIZE_CLAIM_HOURS, PRIZE_EVERY, DEFAULT_BRANCH, type OriginId } from "./config";
 import type { SurveyData } from "./validation";
 
 export interface SubmitContext {
@@ -17,7 +17,7 @@ export interface SubmitContext {
 }
 
 export type SubmitResult =
-  | { ok: true; seq: number; winner: boolean; code: string | null }
+  | { ok: true; seq: number; winner: boolean; code: string | null; expiresAt: string | null }
   | { ok: false; status: number; error: string; field?: string; already?: boolean };
 
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O, 1/I/L
@@ -82,7 +82,7 @@ export async function submitSurvey(data: SurveyData, ctx: SubmitContext): Promis
   //    y si el INSERT falla (duplicado) el contador vuelve atrás: no quedan huecos.
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const { rows } = await db.query<{ seq: number; is_winner: boolean; prize_code: string | null }>(
+      const { rows } = await db.query<{ seq: number; is_winner: boolean; prize_code: string | null; prize_expires_at: string | Date | null }>(
         `WITH c AS (
            UPDATE counters SET value = value + 1 WHERE id = 'encuestas' RETURNING value
          )
@@ -90,7 +90,7 @@ export async function submitSurvey(data: SurveyData, ctx: SubmitContext): Promis
            seq, branch, origin, full_name, email, phone, marketing_opt_in,
            q_quality, q_found_all, q_missing_products, q_staff, q_promos_offered, q_cleanliness, q_nps, comment,
            device_id, device_ls, fingerprint, ip_hash, user_agent, flags,
-           is_winner, prize_code, prize_status
+           is_winner, prize_code, prize_status, prize_expires_at
          )
          SELECT
            c.value, $1, $2, $3, $4, $5, $6,
@@ -98,18 +98,25 @@ export async function submitSurvey(data: SurveyData, ctx: SubmitContext): Promis
            $15, $16, $17, $18, $19, $20::text[],
            (c.value % $21::int = 0),
            CASE WHEN c.value % $21::int = 0 THEN $22::text END,
-           CASE WHEN c.value % $21::int = 0 THEN 'pendiente' END
+           CASE WHEN c.value % $21::int = 0 THEN 'pendiente' END,
+           CASE WHEN c.value % $21::int = 0 THEN now() + make_interval(hours => $23::int) END
          FROM c
-         RETURNING seq, is_winner, prize_code`,
+         RETURNING seq, is_winner, prize_code, prize_expires_at`,
         [
           DEFAULT_BRANCH, ctx.origin, data.fullName, data.email, data.phone, data.marketingOptIn,
           data.quality, data.foundAll, data.missingProducts, data.staff, data.promosOffered, data.cleanliness, data.nps, data.comment,
           ctx.deviceId, ctx.deviceLs ?? null, ctx.fingerprint ?? null, ctx.ipHash, ctx.userAgent.slice(0, 300), flags,
-          PRIZE_EVERY, newPrizeCode(),
+          PRIZE_EVERY, newPrizeCode(), PRIZE_CLAIM_HOURS,
         ],
       );
       const r = rows[0];
-      return { ok: true, seq: Number(r.seq), winner: r.is_winner, code: r.prize_code };
+      return {
+        ok: true,
+        seq: Number(r.seq),
+        winner: r.is_winner,
+        code: r.prize_code,
+        expiresAt: r.prize_expires_at ? new Date(r.prize_expires_at).toISOString() : null,
+      };
     } catch (e: unknown) {
       const err = e as { code?: string; constraint?: string; message?: string };
       if (err.code === "23505") {
@@ -129,18 +136,24 @@ export interface ParticipationStatus {
   participated: boolean;
   winner: boolean;
   code: string | null;
-  seq: number | null;
+  /** pendiente | entregado | vencido */
   prizeStatus: string | null;
+  /** ISO. null = sin vencimiento (ganadores anteriores a esta regla) */
+  expiresAt: string | null;
   firstName: string | null;
 }
 
-/** Estado de participación de un dispositivo (por cookie o por localStorage). */
+/** SQL del estado del premio con el vencimiento ya aplicado. */
+export const PRIZE_STATUS_SQL = `CASE WHEN prize_status = 'pendiente' AND prize_expires_at IS NOT NULL AND prize_expires_at <= now()
+  THEN 'vencido' ELSE prize_status END`;
+
+/** Estado de participación de un dispositivo (por cookie o por localStorage). No expone el número de encuesta. */
 export async function participationFor(deviceId?: string, deviceLs?: string): Promise<ParticipationStatus> {
-  const none: ParticipationStatus = { participated: false, winner: false, code: null, seq: null, prizeStatus: null, firstName: null };
+  const none: ParticipationStatus = { participated: false, winner: false, code: null, prizeStatus: null, expiresAt: null, firstName: null };
   if (!deviceId && !deviceLs) return none;
   const db = await getDb();
-  const { rows } = await db.query<{ seq: number; is_winner: boolean; prize_code: string | null; prize_status: string | null; full_name: string }>(
-    `SELECT seq, is_winner, prize_code, prize_status, full_name FROM surveys
+  const { rows } = await db.query<{ is_winner: boolean; prize_code: string | null; status: string | null; prize_expires_at: string | Date | null; full_name: string }>(
+    `SELECT is_winner, prize_code, ${PRIZE_STATUS_SQL} AS status, prize_expires_at, full_name FROM surveys
      WHERE device_id = $1 OR ($2::text IS NOT NULL AND device_ls = $2::text) LIMIT 1`,
     [deviceId ?? "", deviceLs ?? null],
   );
@@ -150,8 +163,8 @@ export async function participationFor(deviceId?: string, deviceLs?: string): Pr
     participated: true,
     winner: r.is_winner,
     code: r.prize_code,
-    seq: Number(r.seq),
-    prizeStatus: r.prize_status,
+    prizeStatus: r.status,
+    expiresAt: r.prize_expires_at ? new Date(r.prize_expires_at).toISOString() : null,
     firstName: r.full_name.split(" ")[0],
   };
 }

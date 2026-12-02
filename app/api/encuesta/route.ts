@@ -54,7 +54,16 @@ export async function POST(req: Request) {
         { status: result.status },
       );
     }
-    return NextResponse.json(result);
+    // El número de encuesta no se devuelve: revelaría cuántas faltan para el próximo premio.
+    // Solo el simulador lo recibe (servidor de prueba con EXPOSE_SEQ=1).
+    const exposeSeq = process.env.EXPOSE_SEQ === "1" && !process.env.VERCEL;
+    return NextResponse.json({
+      ok: true,
+      winner: result.winner,
+      code: result.code,
+      expiresAt: result.expiresAt,
+      ...(exposeSeq ? { seq: result.seq } : {}),
+    });
   } catch (e) {
     console.error("Error al guardar encuesta", e);
     return NextResponse.json({ ok: false, error: "Tuvimos un problema al guardar. Intentá de nuevo en un momento." }, { status: 500 });

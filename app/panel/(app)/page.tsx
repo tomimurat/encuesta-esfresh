@@ -46,7 +46,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Link href="/panel/premios" className="rounded-xl border border-linea bg-white p-4 transition hover:border-marca/40">
           <p className="text-sm text-gris">Premios</p>
           <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-marca-texto">{s.prizes.pending}</p>
-          <p className="text-xs text-gris">por entregar, {s.prizes.delivered} entregados</p>
+          <p className="text-xs text-gris">
+            por entregar, {s.prizes.delivered} {s.prizes.delivered === 1 ? "entregado" : "entregados"}
+            {s.prizes.expired ? `, ${s.prizes.expired} ${s.prizes.expired === 1 ? "vencido" : "vencidos"}` : ""}
+          </p>
         </Link>
       </section>
 

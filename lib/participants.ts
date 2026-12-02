@@ -1,16 +1,17 @@
 import "server-only";
 import { getDb } from "./db";
 import { rangeWhere, type Range } from "./stats";
+import { PRIZE_STATUS_SQL } from "./surveys";
 
 export interface ParticipantFilters extends Range {
   q: string;
-  winners: "" | "todos" | "pendientes" | "entregados";
+  winners: "" | "todos" | "pendientes" | "entregados" | "vencidos";
   flagged: boolean;
 }
 
 export function parseParticipantFilters(sp: Record<string, string | string[] | undefined>) {
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
-  const w = typeof sp.g === "string" && ["todos", "pendientes", "entregados"].includes(sp.g) ? (sp.g as ParticipantFilters["winners"]) : "";
+  const w = typeof sp.g === "string" && ["todos", "pendientes", "entregados", "vencidos"].includes(sp.g) ? (sp.g as ParticipantFilters["winners"]) : "";
   const flagged = sp.f === "1";
   const page = Math.max(1, Number(typeof sp.p === "string" ? sp.p : 1) || 1);
   return { q, winners: w, flagged, page };
@@ -32,7 +33,8 @@ function where(f: ParticipantFilters) {
     conds.push(c + ")");
   }
   if (f.winners === "todos") conds.push("is_winner");
-  if (f.winners === "pendientes") conds.push("prize_status = 'pendiente'");
+  if (f.winners === "pendientes") conds.push("prize_status = 'pendiente' AND (prize_expires_at IS NULL OR prize_expires_at > now())");
+  if (f.winners === "vencidos") conds.push("prize_status = 'pendiente' AND prize_expires_at <= now()");
   if (f.winners === "entregados") conds.push("prize_status = 'entregado'");
   if (f.flagged) conds.push("cardinality(flags) > 0");
   return { sql: conds.join(" AND "), params };
@@ -43,12 +45,12 @@ export interface ParticipantRow {
   marketing_opt_in: boolean; q_quality: number; q_found_all: boolean; q_missing_products: string | null; q_staff: number;
   q_promos_offered: boolean; q_cleanliness: number; q_nps: number; comment: string | null; is_winner: boolean;
   prize_code: string | null; prize_status: string | null; prize_description: string | null; prize_delivered_at: string | null;
-  prize_delivered_by: string | null; flags: string[];
+  prize_delivered_by: string | null; flags: string[]; prize_expires_at: string | null; prize_state: string | null;
 }
 
 const COLS = `id, seq, created_at, full_name, email, phone, origin, marketing_opt_in, q_quality, q_found_all, q_missing_products,
   q_staff, q_promos_offered, q_cleanliness, q_nps, comment, is_winner, prize_code, prize_status, prize_description,
-  prize_delivered_at, prize_delivered_by, flags`;
+  prize_delivered_at, prize_delivered_by, flags, prize_expires_at, ${PRIZE_STATUS_SQL} AS prize_state`;
 
 export async function listParticipants(f: ParticipantFilters, page: number, pageSize = 50) {
   const db = await getDb();

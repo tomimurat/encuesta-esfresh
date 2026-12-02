@@ -25,14 +25,14 @@ export async function GET(req: Request) {
   const header = [
     "N°", "Fecha", "Nombre y apellido", "Email", "Celular", "Acepta ofertas", "Calidad (1-5)", "Encontró todo",
     "Productos que buscaba", "Atención (1-5)", "Le ofrecieron promos", "Limpieza (1-5)", "Recomendación (0-10)",
-    "Comentario", "Origen", "Ganador", "Código", "Estado premio", "Premio entregado", "Entregado por", "Fecha entrega", "Alertas",
+    "Comentario", "Origen", "Ganador", "Código", "Estado premio", "Vence", "Premio entregado", "Entregado por", "Fecha entrega", "Alertas",
   ];
   const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("es-AR", { timeZone: "America/Argentina/Cordoba", hourCycle: "h23" }) : "");
   const lines = rows.map((r) =>
     [
       r.seq, fmt(r.created_at), r.full_name, r.email, r.phone, r.marketing_opt_in ? "Sí" : "No", r.q_quality,
       r.q_found_all ? "Sí" : "No", r.q_missing_products, r.q_staff, r.q_promos_offered ? "Sí" : "No", r.q_cleanliness, r.q_nps,
-      r.comment, ORIGINS[r.origin as OriginId] ?? r.origin, r.is_winner ? "Sí" : "No", r.prize_code, r.prize_status,
+      r.comment, ORIGINS[r.origin as OriginId] ?? r.origin, r.is_winner ? "Sí" : "No", r.prize_code, r.prize_state, fmt(r.prize_expires_at),
       r.prize_description, r.prize_delivered_by, fmt(r.prize_delivered_at), r.flags.join(" "),
     ].map(esc).join(";"),
   );

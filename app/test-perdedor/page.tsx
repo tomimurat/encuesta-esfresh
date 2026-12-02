@@ -5,7 +5,7 @@ import { parseOrigin } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Prueba: encuesta Es Fresh (perdedor)", robots: { index: false } };
 
-const NONE = { participated: false, winner: false, code: null, seq: null, prizeStatus: null, firstName: null };
+const NONE = { participated: false, winner: false, code: null, prizeStatus: null, expiresAt: null, firstName: null };
 
 /** Versión de prueba: misma encuesta, resultado forzado, no guarda nada. Se apaga con DISABLE_TEST_ROUTES=1. */
 export default async function Test({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

@@ -5,7 +5,7 @@ import { Wordmark } from "./Wordmark";
 import { WinnerScreen } from "./WinnerScreen";
 import { browserFingerprint, getOrCreateDeviceLs } from "@/lib/fingerprint";
 import { emailSchema, nameSchema, phoneSchema, suggestEmail, formatArPhone, normalizeName } from "@/lib/validation";
-import { BRANCHES, DEFAULT_BRANCH, PRIZE_EVERY } from "@/lib/config";
+import { BRANCHES, DEFAULT_BRANCH, PRIZE_CLAIM_HOURS } from "@/lib/config";
 
 // ---------- Tipos ----------
 
@@ -29,8 +29,8 @@ export interface Status {
   participated: boolean;
   winner: boolean;
   code: string | null;
-  seq: number | null;
   prizeStatus: string | null;
+  expiresAt: string | null;
   firstName: string | null;
 }
 
@@ -203,7 +203,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
         participated: true,
         winner: demo === "ganador",
         code: demo === "ganador" ? "EF-PRUEBA" : null,
-        seq: demo === "ganador" ? PRIZE_EVERY : PRIZE_EVERY - 3,
+        expiresAt: demo === "ganador" ? new Date(Date.now() + PRIZE_CLAIM_HOURS * 3600_000).toISOString() : null,
         prizeStatus: demo === "ganador" ? "pendiente" : null,
         firstName: normalizeName(a.fullName).split(" ")[0] || null,
       });
@@ -249,7 +249,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
           participated: true,
           winner: data.winner,
           code: data.code,
-          seq: data.seq,
+          expiresAt: data.expiresAt ?? null,
           prizeStatus: data.winner ? "pendiente" : null,
           firstName: normalizeName(a.fullName).split(" ")[0] || null,
         });
@@ -299,7 +299,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
       <WinnerScreen
         firstName={status.firstName}
         code={status.code}
-        seq={status.seq}
+        expiresAt={status.expiresAt}
         inStore={inStore}
         prizeStatus={status.prizeStatus}
         celebrate={justFinished}
@@ -323,9 +323,9 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
               <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.05] tracking-tight">
                 ¡Gracias{status.firstName ? `, ${status.firstName}` : ""}!
               </h1>
-              <p className="mt-3 text-lg text-gris">Tu opinión ya está registrada y la va a leer el equipo de {branch.name}.</p>
-              <p className="mt-6 rounded-xl border border-linea bg-white p-4 text-base">
-                Esta vez no tocó premio: se lo lleva una de cada {PRIZE_EVERY} encuestas. ¡Gracias por ayudarnos a mejorar!
+              <p className="mt-3 text-lg text-gris">Tu opinión ya quedó registrada.</p>
+              <p className="mt-6 text-lg leading-snug">
+                Gracias por tomarte un momento para compartir tu opinión. Nos ayuda a seguir mejorando.
               </p>
               {demo && (
                 <button type="button" onClick={restart} className="mt-6 w-full rounded-2xl border-2 border-linea bg-white py-3 font-semibold">
@@ -359,7 +359,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
             ¿Cómo fue tu compra hoy?
           </h1>
           <p className="mt-3 text-lg leading-snug text-gris">
-            Son 3 pasos y lleva menos de un minuto. Cada {PRIZE_EVERY} encuestas, una se lleva un premio sorpresa.
+            Respondé y podés ganar un premio. Son 3 pasos y lleva menos de un minuto.
           </p>
         </header>
       )}
@@ -547,7 +547,7 @@ export function SurveyApp({ initialStatus, origin, demo }: { initialStatus: Stat
   );
 }
 
-const EMPTY_STATUS: Status = { participated: false, winner: false, code: null, seq: null, prizeStatus: null, firstName: null };
+const EMPTY_STATUS: Status = { participated: false, winner: false, code: null, prizeStatus: null, expiresAt: null, firstName: null };
 
 // ---------- Piezas de UI ----------
 

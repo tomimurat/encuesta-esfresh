@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Encuesta Es Fresh — Queremos conocer tu opinión",
-  description: "Contanos cómo fue tu compra en Es Fresh. Cada 10 encuestas, una gana un premio sorpresa.",
+  description: "Contanos cómo fue tu compra en Es Fresh y participá por un premio sorpresa.",
   robots: { index: false },
 };
 

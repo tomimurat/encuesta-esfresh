@@ -3,7 +3,9 @@
  * Simulador de la encuesta: prueba validaciones, anti-repetición, anti-bots,
  * concurrencia y que el ganador sea siempre la encuesta N° 10, 20, 30...
  *
- * Uso:  BASE_URL=http://localhost:3000 npm run simular
+ * Uso:  1) levantar un servidor de prueba con EXPOSE_SEQ=1 (así la API devuelve el número de encuesta)
+ *          EXPOSE_SEQ=1 npm run dev
+ *       2) BASE_URL=http://localhost:3000 npm run simular
  * ¡Ojo! Crea encuestas reales: correrlo contra una base de prueba, nunca contra producción.
  */
 import { randomUUID } from "node:crypto";
@@ -55,6 +57,11 @@ async function send(answers, { device = randomUUID(), deviceLs = randomUUID(), e
 
 async function main() {
   console.log(`Simulando contra ${BASE}\n`);
+  const probe = await send(person());
+  if (probe.status === 200 && probe.body.seq === undefined) {
+    console.error("El servidor no devuelve el número de encuesta. Levantalo con EXPOSE_SEQ=1 (solo en local).");
+    process.exit(1);
+  }
 
   console.log("1) Formatos erróneos");
   const bad = [
@@ -113,7 +120,12 @@ async function main() {
   const wrong = accepted.filter((r) => r.winner !== (r.seq % EVERY === 0));
   ok(wrong.length === 0, `ganan exactamente las múltiplos de ${EVERY}: ${accepted.filter((r) => r.winner).map((r) => r.seq).sort((a, b) => a - b).join(", ")}`, wrong);
   ok(accepted.filter((r) => r.winner).every((r) => /^EF-[A-Z2-9]{6}$/.test(r.code)), "cada ganador recibe un código EF-XXXXXX");
-  ok(accepted.filter((r) => !r.winner).every((r) => r.code === null), "los no ganadores no reciben código");
+  ok(accepted.filter((r) => !r.winner).every((r) => r.code === null && r.expiresAt === null), "los no ganadores no reciben código ni vencimiento");
+  const H24 = 24 * 3600_000;
+  ok(
+    accepted.filter((r) => r.winner).every((r) => Math.abs(new Date(r.expiresAt).getTime() - Date.now() - H24) < 5 * 60_000),
+    "cada premio vence a las 24 h de ganarlo",
+  );
 
   console.log("\n6) Límite por conexión");
   const ip = "203.0.113.77";

@@ -3,6 +3,9 @@
 /** Cada cuántas encuestas hay un ganador (la N-ésima gana). */
 export const PRIZE_EVERY = 10;
 
+/** Horas que tiene el ganador para retirar el premio en la sucursal. */
+export const PRIZE_CLAIM_HOURS = 24;
+
 /** Sucursal activa. Preparado para sumar más adelante. */
 export const BRANCHES = {
   colon: {

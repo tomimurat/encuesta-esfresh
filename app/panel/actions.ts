@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { SESSION_COOKIE } from "@/lib/session";
 import { cleanText } from "@/lib/validation";
+import { PRIZE_CLAIM_HOURS } from "@/lib/config";
 
 export interface ActionState {
   error?: string;
@@ -35,12 +36,36 @@ export async function deliverPrizeAction(_prev: ActionState, form: FormData): Pr
   const db = await getDb();
   const { rows } = await db.query<{ prize_code: string }>(
     `UPDATE surveys SET prize_status = 'entregado', prize_description = $2, prize_delivered_at = now(), prize_delivered_by = $3
-     WHERE id = $1 AND is_winner AND prize_status = 'pendiente' RETURNING prize_code`,
+     WHERE id = $1 AND is_winner AND prize_status = 'pendiente'
+       AND (prize_expires_at IS NULL OR prize_expires_at > now())
+     RETURNING prize_code`,
     [id, prize, s.name],
   );
-  if (!rows.length) return { error: "Este premio ya fue entregado o no existe." };
+  if (!rows.length) {
+    const cur = await db.query<{ prize_status: string | null; expired: boolean }>(
+      "SELECT prize_status, (prize_expires_at IS NOT NULL AND prize_expires_at <= now()) AS expired FROM surveys WHERE id = $1",
+      [id],
+    );
+    const c = cur.rows[0];
+    if (c?.prize_status === "pendiente" && c.expired) return { error: "Este premio venció: pasaron más de 24 horas. No se puede entregar." };
+    return { error: "Este premio ya fue entregado o no existe." };
+  }
   revalidatePath("/panel", "layout");
   return { ok: `Premio ${rows[0].prize_code} marcado como entregado.` };
+}
+
+/** Solo administradores: da 24 horas más (desde ahora) a un premio pendiente o vencido. */
+export async function extendPrizeAction(form: FormData) {
+  const s = await getSession();
+  if (!s || s.role !== "admin") return;
+  const id = Number(form.get("id"));
+  const db = await getDb();
+  await db.query(
+    `UPDATE surveys SET prize_expires_at = now() + make_interval(hours => $2::int)
+     WHERE id = $1 AND is_winner AND prize_status = 'pendiente'`,
+    [id, PRIZE_CLAIM_HOURS],
+  );
+  revalidatePath("/panel", "layout");
 }
 
 export async function undoDeliveryAction(form: FormData) {

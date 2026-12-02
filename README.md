@@ -3,7 +3,7 @@
 Encuesta de satisfacción propia (sin Google Forms) para Es Fresh Colón, con premio sorpresa cada 10 encuestas y panel interno con resultados.
 
 - **Encuesta pública** (`/`): 3 pasos para celular, con validación de datos y la pregunta "¿Qué productos te gustaría encontrar?", que aparece solo si el cliente responde **No**.
-- **Ganador cada 10 encuestas**: las encuestas N° 10, 20, 30… ganan. Ven una animación con un código `EF-XXXXXX`. Si entraron por el QR de la sucursal, la pantalla les pide mostrársela al cajero. Si no, les indica que retiren el premio en la sucursal. El premio no vence.
+- **Ganador cada 10 encuestas**: las encuestas N° 10, 20, 30… ganan. Ven una animación con un código `EF-XXXXXX` y una cuenta regresiva: tienen **24 horas** para retirar el premio. Si entraron por el QR de la sucursal, la pantalla les pide mostrársela al cajero. Si no, les indica que lo retiren en la sucursal. Al cliente nunca se le dice cada cuántas encuestas hay premio ni qué número de encuesta fue (la API pública no devuelve el número).
 - **Panel interno** (`/panel`): resumen con gráficos, listado de participantes con filtros y exportación a CSV, búsqueda y entrega de premios, generador de QR y gestión de usuarios.
 - **Links de prueba** (`/test-ganador`, `/test-ganador?o=wa`, `/test-perdedor`): la misma encuesta con resultado forzado, sin guardar nada. El código de prueba es `EF-PRUEBA` y el cupón lo marca como no válido. Se apagan con la variable `DISABLE_TEST_ROUTES=1`.
 
@@ -66,6 +66,7 @@ La validación de datos corre igual en el navegador y en el servidor (`lib/valid
 1. El cliente muestra la pantalla de ganador. La hora en vivo en la pantalla confirma que no es una captura.
 2. El cajero entra a **Panel → Premios**, busca el código (o el celular del cliente) y escribe qué premio se entregó. El premio lo asigna marketing.
 3. Queda registrado quién lo entregó y cuándo. Si se vuelve a buscar el código, el panel avisa que ya se entregó.
+4. Pasadas las 24 horas el premio figura como **Vencido** y no se puede entregar. Un administrador puede darle 24 horas más con *Extender 24 h*. El plazo se cambia en `PRIZE_CLAIM_HOURS` (`lib/config.ts`).
 
 ## Desarrollo local
 
@@ -78,9 +79,12 @@ Usuario local por defecto: `admin` / `esfresh-dev`. Solo existe en local: en Ver
 
 ## Simulador
 
-`scripts/simular.mjs` prueba los formatos erróneos, los bots, la repetición por email, celular y dispositivo, 45 envíos simultáneos, que ganen exactamente las encuestas múltiplos de 10 y el límite por IP.
+`scripts/simular.mjs` prueba los formatos erróneos, los bots, la repetición por email, celular y dispositivo, 45 envíos simultáneos, que ganen exactamente las encuestas múltiplos de 10, el vencimiento a las 24 horas y el límite por IP.
+
+El simulador necesita el número de encuesta, que la API solo devuelve en un servidor local levantado con `EXPOSE_SEQ=1` (en Vercel nunca se devuelve):
 
 ```bash
+EXPOSE_SEQ=1 npm run dev
 BASE_URL=http://localhost:3000 npm run simular
 ```
 

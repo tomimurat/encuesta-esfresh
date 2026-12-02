@@ -61,6 +61,7 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
             <option value="todos">Solo ganadores</option>
             <option value="pendientes">Ganadores con premio pendiente</option>
             <option value="entregados">Ganadores con premio entregado</option>
+            <option value="vencidos">Ganadores con premio vencido</option>
           </select>
           <label className="flex items-center gap-2 rounded-lg border border-linea bg-white px-3 py-2">
             <input type="checkbox" name="f" value="1" defaultChecked={pf.flagged} className="accent-[var(--color-marca)]" />
@@ -121,8 +122,12 @@ export default async function Participantes({ searchParams }: { searchParams: Pr
                   {r.is_winner ? (
                     <span className="block">
                       <span className="font-semibold tabular-nums">{r.prize_code}</span>
-                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${r.prize_status === "entregado" ? "bg-marca-suave text-marca-texto" : "bg-marca text-white"}`}>
-                        {r.prize_status === "entregado" ? "Entregado" : "Pendiente"}
+                      <span
+                        className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${
+                          r.prize_state === "entregado" ? "bg-marca-suave text-marca-texto" : r.prize_state === "vencido" ? "bg-error text-white" : "bg-marca text-white"
+                        }`}
+                      >
+                        {r.prize_state === "entregado" ? "Entregado" : r.prize_state === "vencido" ? "Vencido" : "Pendiente"}
                       </span>
                     </span>
                   ) : (

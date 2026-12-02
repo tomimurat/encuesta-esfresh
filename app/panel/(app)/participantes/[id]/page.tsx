@@ -5,7 +5,7 @@ import { getParticipant } from "@/lib/participants";
 import { ORIGINS, type OriginId } from "@/lib/config";
 import { formatArPhone } from "@/lib/validation";
 import { DeliverForm } from "@/components/panel/DeliverForm";
-import { undoDeliveryAction } from "../../../actions";
+import { extendPrizeAction, undoDeliveryAction } from "../../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,11 @@ export default async function Detalle({ params }: { params: Promise<{ id: string
           <p className="text-sm text-gris">Encuesta N° {r.seq}, {dt(r.created_at)}</p>
         </div>
         {r.is_winner && (
-          <span className={`rounded-full px-3 py-1 text-sm font-bold ${r.prize_status === "entregado" ? "bg-marca-suave text-marca-texto" : "bg-marca text-white"}`}>
+          <span
+            className={`rounded-full px-3 py-1 text-sm font-bold ${
+              r.prize_state === "entregado" ? "bg-marca-suave text-marca-texto" : r.prize_state === "vencido" ? "bg-error text-white" : "bg-marca text-white"
+            }`}
+          >
             Ganador: {r.prize_code}
           </span>
         )}
@@ -46,8 +50,21 @@ export default async function Detalle({ params }: { params: Promise<{ id: string
                 <button className="text-sm text-error underline underline-offset-4">Deshacer entrega</button>
               </form>
             </div>
+          ) : r.prize_state === "vencido" ? (
+            <div className="mt-2 text-sm">
+              <p className="font-semibold text-error">Venció el {dt(r.prize_expires_at!)} sin que lo retiraran.</p>
+              <form action={extendPrizeAction} className="mt-3">
+                <input type="hidden" name="id" value={r.id} />
+                <button className="rounded-lg border border-linea px-3 py-1.5 text-sm font-semibold">Extender 24 h desde ahora</button>
+              </form>
+            </div>
           ) : (
-            <DeliverForm id={r.id} code={r.prize_code!} />
+            <>
+              <p className="mt-1 text-sm text-gris">
+                {r.prize_expires_at ? `Pendiente. Vence el ${dt(r.prize_expires_at)}.` : "Pendiente, sin vencimiento (ganó antes de la regla de 24 horas)."}
+              </p>
+              <DeliverForm id={r.id} code={r.prize_code!} />
+            </>
           )}
         </section>
       )}
